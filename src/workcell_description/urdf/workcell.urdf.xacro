@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- UR5e work cell: Universal Robots' arm model with our own start pose.
+     Table, gripper and camera will be added here later. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ur">
+  <!-- Start in a bent, non-singular pose instead of ur_description's straight-up default.
+       Declared before the include, so it takes precedence over the default declared there. -->
+  <xacro:arg name="initial_positions_file"
+             default="$(find workcell_description)/config/initial_positions.yaml"/>
+  <xacro:include filename="$(find ur_description)/urdf/ur.urdf.xacro"/>
+</robot>

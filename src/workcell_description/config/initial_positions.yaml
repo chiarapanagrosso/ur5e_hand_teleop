@@ -1,0 +1,7 @@
+# Joint angles [rad] the arm starts with in Gazebo: elbow bent 90 degrees, tool pointing down.
+shoulder_pan_joint: 0.0
+shoulder_lift_joint: -1.57
+elbow_joint: 1.57
+wrist_1_joint: -1.57
+wrist_2_joint: -1.57
+wrist_3_joint: 0.0

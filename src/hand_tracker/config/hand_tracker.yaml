@@ -1,0 +1,16 @@
+hand_tracker:
+  ros__parameters:
+    camera_index: 0               # /dev/video0 inside the container
+    width: 640
+    height: 480
+    fps: 30
+    horizontal_fov_deg: 65.0      # assumed webcam field of view; sets the distance scale
+    camera_frame: hand_camera     # optical frame: x right, y down, z out of the lens
+    palm_frame: hand_palm
+    model_complexity: 1           # 0 = faster, 1 = more accurate
+    min_detection_confidence: 0.6
+    min_tracking_confidence: 0.5
+    publish_tf: true
+    publish_image: true
+    show_window: true
+    mirror_display: true          # mirror the preview like a selfie; does not change the pose

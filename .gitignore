@@ -1,0 +1,11 @@
+# colcon output, in case the workspace is ever built outside Docker
+build/
+install/
+log/
+
+# Python caches (they appear in src/ when nodes run)
+__pycache__/
+*.pyc
+
+# Editor settings
+.vscode/

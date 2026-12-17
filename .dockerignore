@@ -1,0 +1,3 @@
+# Only docker/ is copied into the image; src/ is mounted at run time.
+*
+!docker/

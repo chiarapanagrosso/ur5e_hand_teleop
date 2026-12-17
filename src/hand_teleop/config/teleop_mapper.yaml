@@ -1,0 +1,27 @@
+teleop_mapper:
+  ros__parameters:
+    use_sim_time: true            # commands and TF on Gazebo's clock
+    base_frame: base_link
+    tool_frame: tool0
+    scale: 2.0                    # robot displacement / hand displacement
+    # Camera axes -> robot axes (3x3, row by row). Seen from front the robot base:
+    # hand towards the camera -> -x, hand to your right -> +y, hand up -> +z.
+    axis_map: [0.0, 0.0, 1.0,
+               -1.0, 0.0, 0.0,
+               0.0, -1.0, 0.0]
+    filter_cutoff_hz: 2.0         # low-pass on the hand position
+    gain: 3.0                     # [1/s] commanded velocity per metre of tracking error
+    max_speed: 0.20               # [m/s]
+    hand_timeout: 0.3             # [s] release if no hand pose arrives for this long
+    workspace_min: [0.34, -0.12, 0.20]   # [m] target is kept inside this box (base_frame)
+    workspace_max: [0.64, 0.38, 0.60]
+    control_orientation: true 
+    rotation_map: [0.0, 0.0, 1.0,
+                   1.0, 0.0, 0.0,
+                   0.0, -1.0, 0.0]
+    rotation_scale: 1.0           # tool rotation angle / hand rotation angle
+    orientation_filter_cutoff_hz: 1.5    # low-pass on the hand orientation
+    angular_gain: 3.0             # [1/s] angular velocity per radian of orientation error
+    max_angular_speed: 0.8        # [rad/s] about 46 deg/s
+    max_rotation_deg: 90.0        # largest tool rotation away from its orientation at engage
+    rate: 50.0                    # [Hz] commands to Servo
