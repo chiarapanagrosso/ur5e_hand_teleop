@@ -23,6 +23,7 @@ setup(
         'console_scripts': [
             'teleop_mapper = hand_teleop.teleop_mapper:main',
             'teleop_keyboard = hand_teleop.teleop_keyboard:main',
+            'gesture_clutch = hand_teleop.gesture_clutch:main',
         ],
     },
 )

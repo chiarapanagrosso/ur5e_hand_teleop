@@ -77,7 +77,6 @@ def pinch_distance(points):
     """Distance between thumb tip and index tip, in metres."""
     return float(np.linalg.norm(points[THUMB_TIP] - points[INDEX_TIP]))
 
-
 def rotation_to_quaternion(R):
     """Rotation matrix to quaternion (x, y, z, w)."""
     trace = R[0, 0] + R[1, 1] + R[2, 2]

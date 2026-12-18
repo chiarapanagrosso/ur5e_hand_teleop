@@ -7,9 +7,10 @@ hand_tracker:
     horizontal_fov_deg: 65.0      # assumed webcam field of view; sets the distance scale
     camera_frame: hand_camera     # optical frame: x right, y down, z out of the lens
     palm_frame: hand_palm
-    model_complexity: 1           # 0 = faster, 1 = more accurate
-    min_detection_confidence: 0.6
-    min_tracking_confidence: 0.5
+    min_detection_confidence: 0.6       # to find a new hand
+    min_hand_presence_confidence: 0.5   # to keep believing a hand is there
+    min_tracking_confidence: 0.5        # to keep following it instead of searching again
+    min_gesture_score: 0.6        # below this, /hand/gesture says 'None'
     publish_tf: true
     publish_image: true
     show_window: true
