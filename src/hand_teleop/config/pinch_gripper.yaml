@@ -1,0 +1,7 @@
+pinch_gripper:
+  ros__parameters:
+    close_threshold: 0.025        # [m] close the gripper when the pinch is below this
+    open_threshold: 0.045         # [m] open it when the pinch is above this; in between, no change
+    hold_time: 0.15               # [s] how long the pinch must stay past a threshold
+    open_position: 0.0            # [rad] finger joint when open
+    closed_position: 0.7          # [rad] finger joint when closed (its limit is 0.8)

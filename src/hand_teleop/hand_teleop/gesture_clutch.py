@@ -18,7 +18,7 @@ class GestureClutch(Node):
     def __init__(self):
         super().__init__('gesture_clutch')
         param = lambda name, default: self.declare_parameter(name, default).value
-        self.hold_time = param('hold_time', 1.0)
+        self.hold_time = param('hold_time', 0.5)
         self.engage_gesture = param('engage_gesture', 'Closed_Fist')
         self.release_gesture = param('release_gesture', 'Open_Palm')
         self.engaged = False

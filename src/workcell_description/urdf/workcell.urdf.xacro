@@ -7,4 +7,8 @@
   <xacro:arg name="initial_positions_file"
              default="$(find workcell_description)/config/initial_positions.yaml"/>
   <xacro:include filename="$(find ur_description)/urdf/ur.urdf.xacro"/>
+  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
+  <xacro:robotiq_gripper name="gripper" prefix="" parent="tool0" sim_ignition="$(arg sim_ignition)">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:robotiq_gripper>   
 </robot>

@@ -1,7 +1,8 @@
-"""Hand teleoperation: webcam hand tracker + teleop_mapper.
+"""Hand teleoperation: hand tracker, teleop_mapper, gesture_clutch and pinch_gripper.
 
-Start servo_sim.launch.py first. Engage with the space bar in a separate
-terminal: ros2 run hand_teleop teleop_keyboard
+Start servo_sim.launch.py first and wait until the robot is in Gazebo.
+Left hand:  fist engages, open palm releases.
+Right hand: moves the robot; pinching closes the gripper.
 """
 
 from launch import LaunchDescription
@@ -12,22 +13,28 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
+def hand_teleop_node(name):
+    """A hand_teleop node with its parameters from config/<name>.yaml."""
+    return Node(
+        package='hand_teleop',
+        executable=name,
+        name=name,
+        parameters=[PathJoinSubstitution(
+            [FindPackageShare('hand_teleop'), 'config', name + '.yaml'])],
+        output='screen',
+        emulate_tty=True,
+    )
+
+
 def generate_launch_description():
     tracker = PathJoinSubstitution(
         [FindPackageShare('hand_tracker'), 'launch', 'hand_tracker.launch.py'])
-    mapper_params = PathJoinSubstitution(
-        [FindPackageShare('hand_teleop'), 'config', 'teleop_mapper.yaml'])
 
     return LaunchDescription([
         # The hand tracker stays on the laptop clock; MoveIt's RViz is already open.
         IncludeLaunchDescription(PythonLaunchDescriptionSource(tracker),
                                  launch_arguments={'rviz': 'false'}.items()),
-        Node(
-            package='hand_teleop',
-            executable='teleop_mapper',
-            name='teleop_mapper',
-            parameters=[mapper_params],
-            output='screen',
-            emulate_tty=True,
-        ),
+        hand_teleop_node('teleop_mapper'),
+        hand_teleop_node('gesture_clutch'),
+        hand_teleop_node('pinch_gripper'),
     ])

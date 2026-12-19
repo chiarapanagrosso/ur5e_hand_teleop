@@ -9,7 +9,7 @@ from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
-from launch_ros.actions import SetParameter
+from launch_ros.actions import Node, SetParameter
 from launch_ros.substitutions import FindPackageShare
 
 
@@ -39,5 +39,16 @@ def generate_launch_description():
             'use_sim_time': 'true',
             'launch_servo': 'true',
             'launch_rviz': 'true',
+            'moveit_config_file': PathJoinSubstitution([FindPackageShare('workcell_description'), 'srdf', 'workcell.srdf.xacro']),
         }),
+
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['gripper_controller', '-c', '/controller_manager',
+                       '-t', 'forward_command_controller/ForwardCommandController',
+                       '-p', PathJoinSubstitution([
+                           FindPackageShare('workcell_description'),
+                           'config', 'gripper_controller.yaml'])],
+        ),
     ])

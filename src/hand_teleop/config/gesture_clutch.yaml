@@ -1,0 +1,5 @@
+gesture_clutch:
+  ros__parameters:
+    hold_time: 0.5                # [s] how long the gesture must be held
+    engage_gesture: Closed_Fist   # left-hand gesture that engages (names from MediaPipe)
+    release_gesture: Open_Palm    # left-hand gesture that releases

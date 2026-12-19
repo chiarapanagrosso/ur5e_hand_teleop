@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-humble-ros-gz \
         ros-humble-gz-ros2-control \
         ros-humble-ros2-controllers \
-	ros-humble-ros2controlcli \
+	# ros-humble-ros2controlcli \
         ros-humble-ur \
         ros-humble-ur-simulation-gz \
         ros-humble-moveit \
@@ -43,6 +43,11 @@ RUN pip3 install --no-cache-dir \
 RUN python3 -c "import mediapipe as mp, cv2, numpy; mp.solutions.hands.Hands; print('mediapipe', mp.__version__, 'opencv', cv2.__version__, 'numpy', numpy.__version__)" \
  && bash -c "source /opt/ros/humble/setup.bash && python3 -c 'import rclpy, tf2_ros, cv_bridge, scipy, matplotlib; print(\"ROS Python imports OK\")'"
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ros-humble-robotiq-description \
+        ros-humble-ros2controlcli \
+    && rm -rf /var/lib/apt/lists/*
+    
 # A normal user with the same UID/GID as on the laptop, so files created in the
 # shared src/ folder belong to you, and in the video group, so it can read the webcam.
 RUN groupadd --gid ${USER_GID} ${USERNAME} \
