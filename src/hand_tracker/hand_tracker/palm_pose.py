@@ -73,9 +73,11 @@ def palm_frame(points):
     return origin, np.column_stack((x, y, z))
 
 
-def pinch_distance(points):
+
+def pinch_distance(image_points, z, K):
     """Distance between thumb tip and index tip, in metres."""
-    return float(np.linalg.norm(points[THUMB_TIP] - points[INDEX_TIP]))
+    pixels = np.linalg.norm(image_points[THUMB_TIP] - image_points[INDEX_TIP])
+    return float(pixels * z / K[0, 0])
 
 def rotation_to_quaternion(R):
     """Rotation matrix to quaternion (x, y, z, w)."""

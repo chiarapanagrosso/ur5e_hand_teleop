@@ -161,7 +161,7 @@ class HandTrackerNode(Node):
 
             if frame_result is not None:
                 origin, R = frame_result
-                pinch = pinch_distance(points)
+                pinch = pinch_distance(image_points, origin[2], self.K)
                 self.publish_pose(stamp, origin, rotation_to_quaternion(R))
                 self.pinch_pub.publish(Float32(data=pinch))
                 self.conf_pub.publish(Float32(data=float(handedness.score)))
