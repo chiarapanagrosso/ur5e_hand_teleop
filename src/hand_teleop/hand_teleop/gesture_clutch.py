@@ -34,17 +34,14 @@ class GestureClutch(Node):
 
     def on_state(self, msg):
         self.engaged = msg.data
-        pass
 
     def on_gesture(self, msg):
         now = time.monotonic()
-        # TODO 4: if msg.data is different from self.gesture:
         if msg.data != self.gesture:
             self.gesture = msg.data
             self.gesture_since = now
             self.acted = False
 
-        # TODO 5: compute how long the current gesture has been held
         held_time = now - self.gesture_since
 
         if not self.acted and held_time >= self.hold_time:
@@ -54,25 +51,15 @@ class GestureClutch(Node):
             elif self.gesture == self.release_gesture and self.engaged:
                 self.request(False)
                 self.acted = True
-        # TODO 6: if it has not acted yet and the gesture was held long enough:
-        #   engage gesture and not engaged  -> self.request(True),  self.acted = True
-        #   release gesture and engaged     -> self.request(False), self.acted = True
 
     def request(self, engage):
         """Ask teleop_mapper to engage (True) or release (False)."""
         if not self.client.service_is_ready():
             self.get_logger().warn('teleop_mapper is not running')
             return
-        else:
-            self.get_logger().info(f'Calling teleop_mapper to {"engage" if engage else "release"}')
-            # TODO 7: log what is happening, e.g.
-            #   f'{self.gesture} held {self.hold_time:.1f} s: engaging'  (or 'releasing')
-            self.get_logger().info(f'{self.gesture} held {self.hold_time:.1f} s: {"engaging" if engage else "releasing"}')
-            # TODO 8: send the request without waiting, as in teleop_keyboard.toggle():
-            #   future = self.client.call_async(SetBool.Request(data=engage))
-            #   future.add_done_callback(self.on_reply)
-            future = self.client.call_async(SetBool.Request(data=engage))
-            future.add_done_callback(self.on_reply)
+        self.get_logger().info(f'Calling teleop_mapper to {"engage" if engage else "release"}')
+        future = self.client.call_async(SetBool.Request(data=engage))
+        future.add_done_callback(self.on_reply)
 
     def on_reply(self, future):
         reply = future.result()
