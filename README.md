@@ -11,6 +11,8 @@ MediaPipe finds the hands and recognises their gestures in each camera frame, a 
 turns the right hand's motion into tool velocities, and MoveIt Servo turns those into joint commands
 for the robot in Gazebo.
 
+https://github.com/user-attachments/assets/7e1e8175-8467-43d7-b02e-413bffd8c48c
+
 Everything runs in one Docker container: ROS 2 Humble, Gazebo Fortress, the Universal Robots
 packages, a Robotiq 2F-85 gripper model, MoveIt 2 and MediaPipe.
 
