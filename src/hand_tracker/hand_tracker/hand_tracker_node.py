@@ -25,9 +25,9 @@ from geometry_msgs.msg import PoseStamped, TransformStamped
 from mediapipe.tasks import python as mp_tasks
 from mediapipe.tasks.python import vision
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy
 from sensor_msgs.msg import Image
-from std_msgs.msg import Float32, String
+from std_msgs.msg import Float32, String, Bool
 from tf2_ros import TransformBroadcaster
 
 from hand_tracker.palm_pose import (camera_matrix, hand_points_in_camera, palm_frame,
@@ -75,7 +75,7 @@ class HandTrackerNode(Node):
         options = vision.GestureRecognizerOptions(
             base_options=mp_tasks.BaseOptions(model_asset_path=model_path),
             running_mode=vision.RunningMode.VIDEO,
-            num_hands=1,
+            num_hands=2,
             min_hand_detection_confidence=min_detection_confidence,
             min_hand_presence_confidence=min_presence_confidence,
             min_tracking_confidence=min_tracking_confidence)
@@ -89,9 +89,17 @@ class HandTrackerNode(Node):
             Image, 'hand/image_annotated', qos_profile_sensor_data)
         self.tf_broadcaster = TransformBroadcaster(self) if self.publish_tf else None
 
+
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.engage_sub = self.create_subscription(Bool, 'teleop/engaged', self.on_engaged, latched)
+
         self.last_time = time.monotonic()
         self.last_timestamp_ms = -1
         self.loop_hz = 0.0
+        self.engaged = None 
+
+    def on_engaged(self, msg):
+        self.engaged = msg.data
 
     def step(self):
         """Process one camera frame. Returns False when the user asks to quit."""
@@ -109,20 +117,43 @@ class HandTrackerNode(Node):
         result = self.recognizer.recognize_for_video(mp_image, timestamp_ms)
 
         tracked = False
-        status = 'no hand'
+        #status = 'no hand'
         gesture_name = 'None'
-        if result.hand_landmarks and result.hand_world_landmarks:
-            landmarks = result.hand_landmarks[0]
-            world_landmarks = result.hand_world_landmarks[0]
-            handedness = result.handedness[0][0]
-            side = 'left' if handedness.category_name == 'Left' else 'right'
+        
+        hands = {}
+        for i in range(len(result.hand_landmarks)):
+            name = result.handedness[i][0].category_name
+            side = 'left' if name == 'Left' else 'right'
+            if side in hands:     # both got the same label: trust neither
+                hands = {}
+                break
+            hands[side] = i
 
-            if result.gestures and result.gestures[0]:
-                gesture = result.gestures[0][0]
+
+        h, w = frame.shape[:2]
+        right_text = 'None'
+
+        # if result.hand_landmarks and result.hand_world_landmarks:
+        #     landmarks = result.hand_landmarks[0]
+        #     world_landmarks = result.hand_world_landmarks[0]
+        #     handedness = result.handedness[0][0]
+        #     side = 'left' if handedness.category_name == 'Left' else 'right'
+        
+        # Left hand: only the gesture, for engaging and releasing.
+        if 'left' in hands:
+            i = hands['left']
+            if result.gestures[i]:
+                gesture = result.gestures[i][0]
                 if gesture.score >= self.min_gesture_score:
                     gesture_name = gesture.category_name
 
-            h, w = frame.shape[:2]
+        # Right hand: pose, pinch, confidence, gesture.
+        if 'right' in hands:
+            i = hands['right']
+            landmarks = result.hand_landmarks[i]
+            world_landmarks = result.hand_world_landmarks[i]
+            handedness = result.handedness[i][0]
+
             image_points = np.array([[p.x * w, p.y * h] for p in landmarks])
             world_points = np.array([[p.x, p.y, p.z] for p in world_landmarks])
             points = hand_points_in_camera(world_points, image_points, self.K)
@@ -135,11 +166,13 @@ class HandTrackerNode(Node):
                 self.pinch_pub.publish(Float32(data=pinch))
                 self.conf_pub.publish(Float32(data=float(handedness.score)))
                 tracked = True
-                status = (f'{side} hand  {gesture_name}  z={origin[2]:.2f} m  '
-                          f'pinch={pinch * 1000:.0f} mm')
+                right_text = (f'  z={origin[2]:.2f} m  pinch={pinch * 1000:.0f} mm')
 
-            for x, y in image_points:
-                cv2.circle(frame, (int(x), int(y)), 3, (0, 255, 0), -1)
+        status = f'left: {gesture_name} right: {right_text}'
+        for landmarks in result.hand_landmarks:
+                for p in landmarks:
+                    x, y = int(p.x * w), int(p.y * h)
+                    cv2.circle(frame, (int(x), int(y)), 3, (0, 255, 0), -1)
 
         # Published every frame, so a listener always knows the current gesture.
         self.gesture_pub.publish(String(data=gesture_name))
@@ -157,6 +190,16 @@ class HandTrackerNode(Node):
         cv2.putText(shown, status, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
         cv2.putText(shown, f'{self.loop_hz:.1f} Hz', (10, 50),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+
+        h, w = shown.shape[:2]
+        if self.engaged is None:
+            pass
+        elif self.engaged:
+                cv2.rectangle(shown, (0, 0), (w-1, h-1), (0, 160, 0), 1)
+                cv2.putText(shown, 'ENGAGED', (20, h-22), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 160, 0), 2)
+        else:
+                cv2.rectangle(shown, (0, 0), (w-1, h-1), (0, 0, 255), 1)
+                cv2.putText(shown, 'RELEASED', (20, h-22), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
 
         if self.publish_image:
             self.publish_annotated(stamp, shown)
